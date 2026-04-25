@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>Nyaya Sathi</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;1,400&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --purple:      #8B2FC9;
+  --purple-mid:  #A855F7;
+  --purple-pale: #F3E8FF;
+  --purple-soft: #EDD9FF;
+  --bg:          #FAFAFA;
+  --white:       #FFFFFF;
+  --ink:         #1A1A2E;
+  --ink-mid:     #4A4A6A;
+  --ink-soft:    #9898B8;
+  --green:       #22C55E;
+  --red:         #EF4444;
+  --card-radius: 22px;
+}
+
+html, body {
+  height: 100%;
+  overflow-y: auto;
+}
+
+body {
+  font-family: 'Instrument Sans', sans-serif;
+  background: #E8E0F0;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* Phone shell — desktop: card; mobile: fill screen */
+.phone {
+  width: 390px; height: 844px;
+  background: var(--bg);
+  border-radius: 44px;
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 32px 80px rgba(80,0,140,0.22), 0 4px 16px rgba(0,0,0,0.1);
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+
+}
+
+@media (max-width: 480px) {
+  body { background: var(--bg); }
+  .phone {
+    width: 100vw; height: 100vh; height: 100dvh;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .notch { display: none; }
+  .status-bar { display: none !important; }
+}
+
+/* Pages */
+.page {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  opacity: 0; pointer-events: none;
+  transition: opacity .25s ease, transform .25s ease;
+  transform: translateX(30px);
+  overflow: hidden;
+}
+.page.active {
+  opacity: 1; pointer-events: all; transform: translateX(0);
+}
+.page.slide-out {
+  opacity: 0; transform: translateX(-30px);
+}
+
+/* ── STATUS BAR ── */
+.status-bar {
+  height: 44px; padding: 12px 24px 0;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-shrink: 0;
+}
+.status-time { font-size: 15px; font-weight: 600; color: var(--ink); }
+.status-icons { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--ink-mid); }
+
+/* ── BOTTOM NAV ── */
+.bottom-nav {
+  height: 72px;
+  background: var(--white);
+  border-top: 1px solid #EFEFEF;
+  display: flex; align-items: center; justify-content: space-around;
+  padding: 0 10px 8px;
+  flex-shrink: 0;
+  position: sticky;
+  bottom: 0;
+  padding-bottom: calc(8px + env(safe-area-inset-bottom));
+}
+.nav-item {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  cursor: pointer; padding: 6px 18px; border-radius: 14px;
+  transition: background .15s;
+  border: none; background: transparent;
+}
+.nav-item:active { background: var(--purple-pale); }
+.nav-item.active .nav-icon { color: var(--purple); }
+.nav-item.active .nav-label { color: var(--purple); font-weight: 600; }
+.nav-icon { font-size: 22px; color: var(--ink-soft); transition: color .15s; }
+.nav-label { font-size: 10px; color: var(--ink-soft); font-weight: 500; transition: color .15s; }
+
+/* ══════════════════════════════
+   PAGE 1 — HOME
+══════════════════════════════ */
+.home-scroll {
+  flex: 1; overflow-y: auto; padding: 0 22px 12px;
+  scrollbar-width: none;
+}
+.home-scroll::-webkit-scrollbar { display: none; }
+
+.greeting-section { padding: 8px 0 22px; }
+.greeting-eyebrow {
+  font-size: 12px; font-weight: 500; letter-spacing: 0.08em;
+  color: var(--purple); text-transform: uppercase; margin-bottom: 6px;
+}
+.greeting-title {
+  font-family: 'Fraunces', serif;
+  font-size: 28px; line-height: 1.2;
+  color: var(--ink);
+}
+.greeting-title span { color: var(--purple); font-style: italic; }
+
+/* Search pill */
+.search-pill {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--purple-pale);
+  border-radius: 50px;
+  padding: 13px 18px;
+  margin-bottom: 28px;
+  cursor: pointer;
+  border: 1.5px solid transparent;
+  transition: border-color .2s, box-shadow .2s;
+}
+.search-pill:focus-within {
+  border-color: var(--purple-mid);
+  box-shadow: 0 0 0 3px rgba(168,85,247,0.12);
+}
+.search-pill-icon { font-size: 16px; }
+.search-pill input {
+  flex: 1; border: none; outline: none; background: transparent;
+  font-family: 'Instrument Sans', sans-serif;
+  font-size: 14px; color: var(--ink);
+}
+.search-pill input::placeholder { color: var(--ink-soft); }
+
+/* Section label */
+.section-label {
+  font-size: 11px; font-weight: 600; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--ink-soft);
+  margin-bottom: 14px;
+}
+
+/* Cards grid */
+.cards-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 14px; margin-bottom: 28px;
+}
+.topic-card {
+  background: var(--white);
+  border-radius: var(--card-radius);
+  padding: 20px 16px 18px;
+  cursor: pointer;
+  border: 1.5px solid #F0EAF8;
+  transition: transform .18s, box-shadow .18s, border-color .18s;
+  position: relative; overflow: hidden;
+}
+.topic-card::after {
+  content: '';
+  position: absolute; bottom: -18px; right: -18px;
+  width: 60px; height: 60px; border-radius: 50%;
+  opacity: 0.06;
+  transition: opacity .2s;
+}
+.topic-card:active { transform: scale(0.96); box-shadow: 0 2px 12px rgba(139,47,201,0.1); }
+.topic-card:active::after { opacity: 0.12; }
+
+.tc-workplace::after { background: #8B2FC9; }
+.tc-family::after    { background: #EC4899; }
+.tc-cyber::after     { background: #3B82F6; }
+.tc-rights::after    { background: #F59E0B; }
+
+.card-icon-wrap {
+  width: 52px; height: 52px; border-radius: 16px;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 14px;
+  font-size: 26px;
+}
+.ic-workplace { background: #F3E8FF; }
+.ic-family    { background: #FDE7F5; }
+.ic-cyber     { background: #EFF6FF; }
+.ic-rights    { background: #FFFBEB; }
+
+.card-name {
+  font-size: 13px; font-weight: 600; color: var(--ink);
+  line-height: 1.35;
+}
+.card-count {
+  font-size: 11px; color: var(--ink-soft); margin-top: 4px;
+}
+
+/* Recent tip strip */
+.tip-strip {
+  background: linear-gradient(135deg, #8B2FC9 0%, #A855F7 100%);
+  border-radius: 18px;
+  padding: 18px 20px;
+  display: flex; align-items: center; gap: 14px;
+  margin-bottom: 6px;
+  cursor: pointer;
+}
+.tip-icon-wrap {
+  width: 42px; height: 42px; border-radius: 12px;
+  background: rgba(255,255,255,0.2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; flex-shrink: 0;
+}
+.tip-text-head { font-size: 13px; font-weight: 600; color: #fff; margin-bottom: 3px; }
+.tip-text-sub  { font-size: 11px; color: rgba(255,255,255,0.7); line-height: 1.4; }
+.tip-arrow { margin-left: auto; color: rgba(255,255,255,0.8); font-size: 18px; flex-shrink: 0; }
+
+/* ══════════════════════════════
+   PAGE 2 — CHAT
+══════════════════════════════ */
+.chat-header {
+  padding: 10px 22px 14px;
+  background: var(--white);
+  border-bottom: 1px solid #F0EAF8;
+  flex-shrink: 0;
+}
+.chat-header-top { display: flex; align-items: center; gap: 12px; }
+.chat-avatar {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: linear-gradient(135deg, #8B2FC9, #C084FC);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; flex-shrink: 0;
+}
+.chat-name { font-size: 15px; font-weight: 600; color: var(--ink); }
+.chat-status { font-size: 11px; color: var(--green); display: flex; align-items: center; gap: 4px; margin-top: 2px; }
+.chat-status::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--green); display: inline-block; }
+
+.chat-scroll {
+  flex: 1; overflow-y: auto; padding: 18px 18px 8px;
+  display: flex; flex-direction: column; gap: 12px;
+  scrollbar-width: none;
+}
+.chat-scroll::-webkit-scrollbar { display: none; }
+
+/* Bubble */
+.bubble-row { display: flex; align-items: flex-end; gap: 8px; }
+.bubble-row.user { flex-direction: row-reverse; justify-content: flex-start; }
+.bubble-avatar {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: linear-gradient(135deg, #8B2FC9, #C084FC);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; flex-shrink: 0;
+}
+.bubble {
+  padding: 11px 14px;
+  border-radius: 18px; font-size: 13.5px; line-height: 1.5;
+  color: var(--ink);
+  word-break: break-word; overflow-wrap: break-word;
+  white-space: normal; display: inline-block;
+  max-width: 100%;
+}
+.bubble-row > div { max-width: 72%; min-width: 0; }
+.bubble-row.user > div { max-width: 72%; min-width: 0; }
+.bubble.bot {
+  background: var(--white);
+  border-radius: 4px 18px 18px 18px;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.06);
+}
+.bubble.user {
+  background: linear-gradient(135deg, #8B2FC9, #A855F7);
+  color: #fff;
+  border-radius: 18px 18px 4px 18px;
+}
+.bubble-time { font-size: 10px; color: var(--ink-soft); margin-top: 4px; text-align: right; }
+
+/* Suggestion chips */
+.suggestion-chips {
+  padding: 8px 18px 0;
+  display: flex; gap: 8px; flex-wrap: nowrap; overflow-x: auto;
+  scrollbar-width: none; flex-shrink: 0;
+}
+.suggestion-chips::-webkit-scrollbar { display: none; }
+.s-chip {
+  background: var(--purple-pale); border: 1px solid #DDD0F0;
+  border-radius: 50px; padding: 7px 13px;
+  font-size: 12px; color: var(--purple); font-weight: 500;
+  white-space: nowrap; cursor: pointer;
+  transition: background .15s;
+}
+.s-chip:active { background: var(--purple); color: #fff; }
+
+/* Chat input */
+.chat-input-row {
+  padding: 10px 16px 14px;
+  display: flex; align-items: center; gap: 10px;
+  background: var(--white);
+  border-top: 1px solid #F0EAF8;
+  flex-shrink: 0;
+}
+.chat-input {
+  flex: 1; background: var(--purple-pale); border: none; outline: none;
+  border-radius: 50px; padding: 11px 16px;
+  font-family: 'Instrument Sans', sans-serif;
+  font-size: 14px; color: var(--ink);
+}
+.chat-input::placeholder { color: var(--ink-soft); }
+.send-btn {
+  width: 42px; height: 42px; border-radius: 50%;
+  background: linear-gradient(135deg, #8B2FC9, #A855F7);
+  border: none; display: flex; align-items: center; justify-content: center;
+  font-size: 18px; cursor: pointer; flex-shrink: 0;
+  transition: transform .15s, opacity .15s;
+}
+.send-btn:active { transform: scale(0.9); opacity: 0.85; }
+
+/* Typing indicator */
+.typing-dot-wrap { display: flex; gap: 4px; align-items: center; padding: 4px 0; }
+.typing-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--ink-soft);
+  animation: typingBounce 1.2s ease-in-out infinite;
+}
+.typing-dot:nth-child(2) { animation-delay: .15s; }
+.typing-dot:nth-child(3) { animation-delay: .3s; }
+@keyframes typingBounce {
+  0%,60%,100% { transform: translateY(0); opacity: 0.4; }
+  30% { transform: translateY(-5px); opacity: 1; }
+}
+
+/* ══════════════════════════════
+   PAGE 3 — EMERGENCY CONTACTS
+══════════════════════════════ */
+.page3-header {
+  padding: 10px 22px 16px;
+  flex-shrink: 0;
+}
+.page3-title {
+  font-family: 'Fraunces', serif;
+  font-size: 24px; color: var(--ink); margin-bottom: 3px;
+}
+.page3-sub { font-size: 12px; color: var(--ink-soft); }
+
+/* ── Emergency page ── */
+.contacts-scroll {
+  flex: 1; overflow-y: auto; padding: 0 18px 16px;
+  scrollbar-width: none;
+}
+.contacts-scroll::-webkit-scrollbar { display: none; }
+
+/* Big SOS strip */
+.sos-strip {
+  background: #EF4444;
+  border-radius: 20px;
+  padding: 20px 18px;
+  display: flex; align-items: center; gap: 14px;
+  margin-bottom: 20px;
+  position: relative; overflow: hidden;
+}
+.sos-strip::before {
+  content: '';
+  position: absolute; top: -20px; right: -20px;
+  width: 100px; height: 100px; border-radius: 50%;
+  background: rgba(255,255,255,0.08);
+}
+.sos-pulse-ring {
+  width: 52px; height: 52px; border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px; flex-shrink: 0;
+  animation: ringPulse 1.8s ease-in-out infinite;
+}
+@keyframes ringPulse {
+  0%,100% { box-shadow: 0 0 0 0 rgba(255,255,255,0.35); }
+  60%     { box-shadow: 0 0 0 10px rgba(255,255,255,0); }
+}
+.sos-strip-text { flex: 1; }
+.sos-strip-title { font-size: 16px; font-weight: 700; color: #fff; margin-bottom: 3px; }
+.sos-strip-sub   { font-size: 12px; color: rgba(255,255,255,0.8); }
+.sos-strip-btn {
+  background: #fff; color: #DC2626;
+  border: none; border-radius: 50px;
+  padding: 10px 18px; font-size: 14px; font-weight: 700;
+  cursor: pointer; font-family: 'Instrument Sans', sans-serif;
+  flex-shrink: 0;
+  transition: transform .15s;
+}
+.sos-strip-btn:active { transform: scale(0.95); }
+
+/* Category tabs */
+.contact-tabs {
+  display: flex; gap: 8px; margin-bottom: 16px;
+  overflow-x: auto; scrollbar-width: none;
+}
+.contact-tabs::-webkit-scrollbar { display: none; }
+.ctab {
+  background: var(--white); border: 1.5px solid #EDE4F8;
+  border-radius: 50px; padding: 7px 16px;
+  font-size: 12px; font-weight: 600; color: var(--ink-soft);
+  white-space: nowrap; cursor: pointer;
+  transition: all .15s; flex-shrink: 0;
+}
+.ctab.active { background: var(--purple); border-color: var(--purple); color: #fff; }
+
+/* Contact cards — new design */
+.contact-card {
+  background: var(--white);
+  border-radius: 18px;
+  padding: 14px 16px;
+  display: flex; align-items: center; gap: 14px;
+  margin-bottom: 10px;
+  border: 1.5px solid #F0EAF8;
+  cursor: pointer;
+  transition: transform .15s, border-color .15s, box-shadow .15s;
+}
+.contact-card:active { transform: scale(0.98); border-color: var(--purple-mid); box-shadow: 0 2px 12px rgba(139,47,201,0.1); }
+
+.contact-icon {
+  width: 46px; height: 46px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; flex-shrink: 0;
+}
+.ci-red    { background: #FEE2E2; }
+.ci-purple { background: var(--purple-pale); }
+.ci-blue   { background: #EFF6FF; }
+.ci-green  { background: #F0FDF4; }
+.ci-orange { background: #FFF7ED; }
+
+.contact-info { flex: 1; min-width: 0; }
+.contact-name { font-size: 13px; font-weight: 600; color: var(--ink); }
+.contact-desc { font-size: 11px; color: var(--ink-soft); margin-top: 2px; }
+.contact-badge {
+  font-size: 10px; font-weight: 600; letter-spacing: 0.04em;
+  border-radius: 50px; padding: 2px 8px; margin-top: 5px;
+  display: inline-block;
+}
+.badge-free  { background: #F0FDF4; color: #166534; }
+.badge-24h   { background: #EFF6FF; color: #1e40af; }
+
+.call-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  background: linear-gradient(135deg, var(--purple), var(--purple-mid));
+  color: #fff; border: none; border-radius: 14px;
+  padding: 9px 14px; cursor: pointer;
+  font-family: 'Instrument Sans', sans-serif;
+  flex-shrink: 0; transition: opacity .15s;
+}
+.call-btn:active { opacity: 0.85; }
+.call-btn-num  { font-size: 14px; font-weight: 700; line-height: 1; }
+.call-btn-label{ font-size: 9px; font-weight: 500; opacity: 0.8; margin-top: 2px; }
+
+/* Section divider */
+.contacts-section-label {
+  font-size: 10px; font-weight: 600; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--ink-soft);
+  margin: 20px 0 10px; display: flex; align-items: center; gap: 8px;
+}
+.contacts-section-label::after {
+  content: ''; flex: 1; height: 1px; background: #EDE4F8;
+}
+
+/* Safety tip card */
+.safety-tip {
+  background: var(--purple-pale);
+  border-radius: 16px; padding: 14px 16px;
+  display: flex; gap: 12px; align-items: flex-start;
+  margin-top: 10px;
+}
+.safety-tip-icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+.safety-tip-text { font-size: 12px; color: var(--ink-mid); line-height: 1.5; }
+.safety-tip-text strong { color: var(--purple); font-weight: 600; }
+
+/* ── Mobile top app bar ── */
+.mobile-topbar {
+  display: none;
+  align-items: center; justify-content: space-between;
+  padding: 12px 20px 10px;
+  background: var(--white);
+  border-bottom: 1px solid #F0EAF8;
+  flex-shrink: 0;
+}
+@media (max-width: 480px) {
+  .mobile-topbar { display: flex; }
+}
+.topbar-logo {
+  display: flex; align-items: center; gap: 8px;
+}
+.topbar-logo-icon {
+  width: 32px; height: 32px; border-radius: 10px;
+  background: linear-gradient(135deg, #8B2FC9, #A855F7);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+}
+.topbar-name {
+  font-family: 'Fraunces', serif;
+  font-size: 17px; font-weight: 600; color: var(--ink);
+}
+.topbar-name span { color: var(--purple); font-style: italic; }
+
+/* ── Back button ── */
+.back-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--purple-pale);
+  border: none; border-radius: 50px;
+  padding: 7px 14px 7px 10px;
+  font-family: 'Instrument Sans', sans-serif;
+  font-size: 13px; font-weight: 600;
+  color: var(--purple); cursor: pointer;
+  transition: background .15s, transform .15s;
+  margin-bottom: 12px;
+}
+.back-btn:active { background: var(--purple-soft); transform: scale(0.96); }
+.back-arrow { font-size: 16px; line-height: 1; }
+
+/* Fade-in on page load */
+@keyframes fadeUp {
+  from { opacity:0; transform: translateY(14px); }
+  to   { opacity:1; transform: translateY(0); }
+}
+.fu { animation: fadeUp .4s ease both; }
+.fu1 { animation-delay: .05s; }
+.fu2 { animation-delay: .12s; }
+.fu3 { animation-delay: .19s; }
+.fu4 { animation-delay: .26s; }
+.fu5 { animation-delay: .33s; }
+
+/* Notch */
+.notch {
+  position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  width: 120px; height: 34px;
+  background: var(--bg); border-radius: 0 0 20px 20px;
+  z-index: 99;
+}
+</style>
+</head>
+<body>
+
+<div class="phone">
+  <div class="notch"></div>
+
+  <!-- ══ PAGE 1: HOME ══ -->
+  <div class="page active" id="page-home">
+    <div class="status-bar">
+      <span class="status-time">9:41</span>
+      <div class="status-icons">
+        <span>▲</span><span>WiFi</span><span>🔋</span>
+      </div>
+    </div>
+    <div class="mobile-topbar">
+      <div class="topbar-logo">
+        <div class="topbar-logo-icon">⚖️</div>
+        <div class="topbar-name">Nyaya <span>Sathi</span></div>
+      </div>
+      <span style="font-size:20px">🔔</span>
+    </div>
+
+    <div class="home-scroll">
+      <div class="greeting-section fu fu1">
+        <p class="greeting-eyebrow">Nyaya Sathi</p>
+        <h1 class="greeting-title">Hello! How can<br>I help you <span>today?</span></h1>
+      </div>
+
+      <div class="search-pill fu fu2">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" style="flex-shrink:0;opacity:0.5">
+          <circle cx="7.5" cy="7.5" r="5.5" stroke="#8B2FC9" stroke-width="1.8"/>
+          <line x1="11.5" y1="11.5" x2="16" y2="16" stroke="#8B2FC9" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <input type="text" placeholder="Ask about your legal rights…"/>
+      </div>
+
+      <p class="section-label fu fu2">Browse Topics</p>
+
+      <div class="cards-grid">
+        <div class="topic-card tc-workplace fu fu2" onclick="goToChat('Workplace Issues')">
+          <div class="card-icon-wrap ic-workplace">🏢</div>
+          <div class="card-name">Workplace Issues</div>
+          <div class="card-count">12 topics</div>
+        </div>
+        <div class="topic-card tc-family fu fu3" onclick="goToChat('Family & Personal')">
+          <div class="card-icon-wrap ic-family">👨‍👩‍👧</div>
+          <div class="card-name">Family / Personal</div>
+          <div class="card-count">9 topics</div>
+        </div>
+        <div class="topic-card tc-cyber fu fu4" onclick="goToChat('Cyber Safety')">
+          <div class="card-icon-wrap ic-cyber">💻</div>
+          <div class="card-name">Cyber Safety</div>
+          <div class="card-count">8 topics</div>
+        </div>
+        <div class="topic-card tc-rights fu fu5" onclick="goToChat('Know Your Rights')">
+          <div class="card-icon-wrap ic-rights">📖</div>
+          <div class="card-name">Know Your Rights</div>
+          <div class="card-count">15 topics</div>
+        </div>
+      </div>
+
+      <div class="tip-strip fu fu5" onclick="goToChat(null)">
+        <div class="tip-icon-wrap">💡</div>
+        <div>
+          <div class="tip-text-head">Did you know?</div>
+          <div class="tip-text-sub">You have the right to file an FIR at any police station, regardless of jurisdiction.</div>
+        </div>
+        <div class="tip-arrow">›</div>
+      </div>
+    </div>
+
+    <div class="bottom-nav">
+      <button class="nav-item active" onclick="showPage('home')">
+        <span class="nav-icon">🏠</span>
+        <span class="nav-label">Home</span>
+      </button>
+      <button class="nav-item" onclick="showPage('chat')">
+        <span class="nav-icon">💬</span>
+        <span class="nav-label">Chat</span>
+      </button>
+      <button class="nav-item" onclick="showPage('contacts')">
+        <span class="nav-icon">🆘</span>
+        <span class="nav-label">Emergency</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ══ PAGE 2: CHAT ══ -->
+  <div class="page" id="page-chat">
+    <div class="status-bar">
+      <span class="status-time">9:41</span>
+      <div class="status-icons"><span>▲</span><span>WiFi</span><span>🔋</span></div>
+    </div>
+    <div class="mobile-topbar">
+      <div class="topbar-logo">
+        <div class="topbar-logo-icon">⚖️</div>
+        <div class="topbar-name">Nyaya <span>Sathi</span></div>
+      </div>
+      <button class="back-btn" style="margin:0" onclick="showPage('home')">← Home</button>
+    </div>
+
+    <div class="chat-header">
+      <button class="back-btn" onclick="showPage('home')">
+        <span class="back-arrow">←</span> Home
+      </button>
+      <div class="chat-header-top">
+        <div class="chat-avatar">⚖️</div>
+        <div>
+          <div class="chat-name">Nyaya Sathi AI</div>
+          <div class="chat-status">Online — ready to help</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chat-scroll" id="chatScroll">
+      <div class="bubble-row">
+        <div class="bubble-avatar">⚖️</div>
+        <div>
+          <div class="bubble bot">Hello! I'm Nyaya Sathi. I can help you understand your legal rights. What would you like to know?</div>
+          <div class="bubble-time">9:41 AM</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="suggestion-chips" id="suggChips">
+      <div class="s-chip" onclick="sendSuggestion(this)">What is an FIR?</div>
+      <div class="s-chip" onclick="sendSuggestion(this)">Maternity leave rights</div>
+      <div class="s-chip" onclick="sendSuggestion(this)">Domestic violence help</div>
+      <div class="s-chip" onclick="sendSuggestion(this)">Online harassment</div>
+    </div>
+
+    <div class="chat-input-row">
+      <input class="chat-input" id="chatInput" type="text" placeholder="Type your question…"/>
+      <button class="send-btn" onclick="sendMessage()">➤</button>
+    </div>
+
+    <div class="bottom-nav">
+      <button class="nav-item" onclick="showPage('home')">
+        <span class="nav-icon">🏠</span><span class="nav-label">Home</span>
+      </button>
+      <button class="nav-item active" onclick="showPage('chat')">
+        <span class="nav-icon">💬</span><span class="nav-label">Chat</span>
+      </button>
+      <button class="nav-item" onclick="showPage('contacts')">
+        <span class="nav-icon">🆘</span><span class="nav-label">Emergency</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ══ PAGE 3: EMERGENCY CONTACTS ══ -->
+  <div class="page" id="page-contacts">
+    <div class="status-bar">
+      <span class="status-time">9:41</span>
+      <div class="status-icons"><span>▲</span><span>WiFi</span><span>🔋</span></div>
+    </div>
+    <div class="mobile-topbar">
+      <div class="topbar-logo">
+        <div class="topbar-logo-icon">⚖️</div>
+        <div class="topbar-name">Nyaya <span>Sathi</span></div>
+      </div>
+      <button class="back-btn" style="margin:0" onclick="showPage('home')">← Home</button>
+    </div>
+
+    <div class="page3-header" style="padding:10px 22px 0;flex-shrink:0;">
+      <button class="back-btn" onclick="showPage('home')">
+        <span class="back-arrow">←</span> Home
+      </button>
+      <h2 style="font-family:'Fraunces',serif;font-size:22px;font-weight:600;color:var(--ink);margin-bottom:2px;">Emergency Contacts</h2>
+      <p style="font-size:12px;color:var(--ink-soft);margin-bottom:14px;">Tap any number to call immediately</p>
+    </div>
+
+    <div class="contacts-scroll">
+
+      <!-- Big SOS strip -->
+      <div class="sos-strip fu fu1">
+        <div class="sos-pulse-ring">🚨</div>
+        <div class="sos-strip-text">
+          <div class="sos-strip-title">In immediate danger?</div>
+          <div class="sos-strip-sub">National Emergency · 24/7</div>
+        </div>
+        <button class="sos-strip-btn">Call 112</button>
+      </div>
+
+      <!-- Filter tabs -->
+      <div class="contact-tabs fu fu1">
+        <div class="ctab active" onclick="filterContacts('all', this)">All</div>
+        <div class="ctab" onclick="filterContacts('women', this)">Women</div>
+        <div class="ctab" onclick="filterContacts('legal', this)">Legal Aid</div>
+        <div class="ctab" onclick="filterContacts('cyber', this)">Cyber</div>
+        <div class="ctab" onclick="filterContacts('mental', this)">Mental Health</div>
+      </div>
+
+      <!-- Women's Helplines -->
+      <p class="contacts-section-label fu fu2" data-cat="women">Women's Helplines</p>
+
+      <div class="contact-card fu fu2" data-cat="women">
+        <div class="contact-icon ci-purple">👩</div>
+        <div class="contact-info">
+          <div class="contact-name">Women's Helpline</div>
+          <div class="contact-desc">Confidential support for women</div>
+          <span class="contact-badge badge-free">Free</span>
+          <span class="contact-badge badge-24h" style="margin-left:4px">24/7</span>
+        </div>
+        <button class="call-btn">
+          <span class="call-btn-num">1091</span>
+          <span class="call-btn-label">CALL</span>
+        </button>
+      </div>
+
+      <div class="contact-card fu fu2" data-cat="women">
+        <div class="contact-icon ci-purple">🛡️</div>
+        <div class="contact-info">
+          <div class="contact-name">NCW Helpline</div>
+          <div class="contact-desc">National Commission for Women</div>
+          <span class="contact-badge badge-free">Free</span>
+        </div>
+        <button class="call-btn">
+          <span class="call-btn-num" style="font-size:11px">7827-170-170</span>
+          <span class="call-btn-label">CALL</span>
+        </button>
+      </div>
+
+      <div class="contact-card fu fu3" data-cat="women">
+        <div class="contact-icon ci-orange">🏠</div>
+        <div class="contact-info">
+          <div class="contact-name">Domestic Violence</div>
+          <div class="contact-desc">Protection Officers · Shelter help</div>
+          <span class="contact-badge badge-24h">24/7</span>
+        </div>
+        <button class="call-btn">
+          <span class="call-btn-num">181</span>
+          <span class="call-btn-label">CALL</span>
+        </button>
+      </div>
+
+      <!-- Legal Aid -->
+      <p class="contacts-section-label fu fu3" data-cat="legal">Legal Aid</p>
+
+      <div class="contact-card fu fu3" data-cat="legal">
+        <div class="contact-icon ci-blue">⚖️</div>
+        <div class="contact-info">
+          <div class="contact-name">NALSA Legal Aid</div>
+          <div class="contact-desc">Free legal services for women</div>
+          <span class="contact-badge badge-free">Free</span>
+        </div>
+        <button class="call-btn">
+          <span class="call-btn-num">15100</span>
+          <span class="call-btn-label">CALL</span>
+        </button>
+      </div>
+
+      <!-- Cyber & Police -->
+      <p class="contacts-section-label fu fu4" data-cat="cyber">Cyber &amp; Police</p>
+
+      <div class="contact-card fu fu4" data-cat="cyber">
+        <div class="contact-icon ci-red">👮</div>
+        <div class="contact-info">
+          <div class="contact-name">Police</div>
+          <div class="contact-desc">Report crimes &amp; emergencies</div>
+          <span class="contact-badge badge-24h">24/7</span>
+        </div>
+        <button class="call-btn">
+          <span class="call-btn-num">100</span>
+          <span class="call-btn-label">CALL</span>
+        </button>
+      </div>
+
+      <div class="contact-card fu fu4" data-cat="cyber">
+        <div class="contact-icon ci-blue">🌐</div>
+        <div class="contact-info">
+          <div class="contact-name">Cyber Crime Helpline</div>
+          <div class="contact-desc">Online harassment &amp; fraud</div>
+          <span class="contact-badge badge-free">Free</span>
+        </div>
+        <button class="call-btn">
+          <span class="call-btn-num">1930</span>
+          <span class="call-btn-label">CALL</span>
+        </button>
+      </div>
+
+      <!-- Mental Health -->
+      <p class="contacts-section-label fu fu5" data-cat="mental">Mental Health</p>
+
+      <div class="contact-card fu fu5" data-cat="mental">
+        <div class="contact-icon ci-green">💬</div>
+        <div class="contact-info">
+          <div class="contact-name">iCall Counselling</div>
+          <div class="contact-desc">Crisis &amp; mental health support</div>
+          <span class="contact-badge badge-free">Free</span>
+        </div>
+        <button class="call-btn">
+          <span class="call-btn-num" style="font-size:10px">9152987821</span>
+          <span class="call-btn-label">CALL</span>
+        </button>
+      </div>
+
+      <div class="contact-card fu fu5" data-cat="mental">
+        <div class="contact-icon ci-green">🧠</div>
+        <div class="contact-info">
+          <div class="contact-name">Vandrevala Foundation</div>
+          <div class="contact-desc">24/7 mental health helpline</div>
+          <span class="contact-badge badge-24h">24/7</span>
+        </div>
+        <button class="call-btn">
+          <span class="call-btn-num" style="font-size:10px">1860-2662-345</span>
+          <span class="call-btn-label">CALL</span>
+        </button>
+      </div>
+
+      <!-- Safety tip -->
+      <div class="safety-tip fu fu5">
+        <span class="safety-tip-icon">💡</span>
+        <div class="safety-tip-text">
+          <strong>Safety tip:</strong> If you can't speak freely, you can use the WhatsApp Helpline or type your location to a trusted contact. Always document incidents with screenshots and dates.
+        </div>
+      </div>
+
+    </div>
+
+    <div class="bottom-nav">
+      <button class="nav-item" onclick="showPage('home')">
+        <span class="nav-icon">🏠</span><span class="nav-label">Home</span>
+      </button>
+      <button class="nav-item" onclick="showPage('chat')">
+        <span class="nav-icon">💬</span><span class="nav-label">Chat</span>
+      </button>
+      <button class="nav-item active" onclick="showPage('contacts')">
+        <span class="nav-icon">🆘</span><span class="nav-label">Emergency</span>
+      </button>
+    </div>
+  </div>
+
+</div><!-- /phone -->
+
+<script>
+const pages = { home: 'page-home', chat: 'page-chat', contacts: 'page-contacts' };
+let currentPage = 'home';
+
+function showPage(name) {
+  const prev = document.getElementById(pages[currentPage]);
+  prev.classList.add('slide-out');
+  setTimeout(() => { prev.classList.remove('active', 'slide-out'); }, 220);
+
+  setTimeout(() => {
+    const next = document.getElementById(pages[name]);
+    next.classList.add('active');
+    currentPage = name;
+  }, 120);
+
+  // Update nav active states
+  document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(btn => {
+    if (btn.textContent.trim().toLowerCase().includes(
+      name === 'home' ? 'home' : name === 'chat' ? 'chat' : 'emergency'
+    )) btn.classList.add('active');
+  });
+}
+
+function goToChat(topic) {
+  showPage('chat');
+  if (topic) {
+    setTimeout(() => {
+      addBotMessage(`Sure! Let me help you with <strong>${topic}</strong>. What would you like to know?`);
+    }, 400);
+  }
+}
+
+const replies = {
+  "what is an fir?": "An FIR (First Information Report) is a written document prepared by police when they receive information about a cognizable offence. You have the right to file an FIR at any police station — even outside the jurisdiction where the crime occurred.",
+  "maternity leave rights": "Under the Maternity Benefit Act 1961 (amended 2017), women are entitled to 26 weeks of paid maternity leave for the first two children, and 12 weeks for subsequent children. Employers cannot terminate employment during maternity leave.",
+  "domestic violence help": "Under the Protection of Women from Domestic Violence Act, 2005, you can approach a Protection Officer or Magistrate. Call the helpline 181 for immediate assistance. You may apply for a Protection Order, Residence Order, or Monetary Relief.",
+  "online harassment": "Cyberstalking and online harassment are offences under Section 354D IPC and the IT Act 2000. File a complaint at cybercrime.gov.in or call 1930. Document all evidence (screenshots, URLs) before reporting.",
+};
+
+async function sendMessage() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+  
+  // 1. Add User message to the UI
+  input.value = '';
+  addUserMessage(text);
+  document.getElementById('suggChips').style.display = 'none';
+  
+  // 2. Show the typing animation
+  showTyping();
+
+  try {
+    // 3. Send data to your Flask Backend
+    // This matches your @app.route("/chat")
+    const response = await fetch('http://127.0.0.1:5000/chat', { 
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      // This matches your Python data.get("message")
+      body: JSON.stringify({ message: text }) 
+    });
+
+    if (!response.ok) throw new Error('Network response was not ok');
+
+    const data = await response.json();
+    
+    // 4. Remove typing and show the real AI response
+    removeTyping();
+    // This matches your return jsonify({"response": response.text})
+    addBotMessage(data.response || "I'm having trouble connecting to my brain right now.");
+
+  } catch (error) {
+    console.error('Error:', error);
+    removeTyping();
+    addBotMessage("Sorry, I'm having trouble connecting to the server. Please make sure your Python script is running.");
+  }
+}
+
+function sendSuggestion(el) {
+  document.getElementById('chatInput').value = el.textContent;
+  sendMessage();
+}
+
+function addUserMessage(text) {
+  const scroll = document.getElementById('chatScroll');
+  const now = new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+  const row = document.createElement('div');
+  row.className = 'bubble-row user';
+  row.innerHTML = `<div><div class="bubble user">${text}</div><div class="bubble-time" style="color:var(--ink-soft)">${now}</div></div>`;
+  scroll.appendChild(row);
+  scroll.scrollTop = scroll.scrollHeight;
+}
+
+function addBotMessage(text) {
+  const scroll = document.getElementById('chatScroll');
+  const now = new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+  const row = document.createElement('div');
+  row.className = 'bubble-row';
+  row.innerHTML = `<div class="bubble-avatar">⚖️</div><div><div class="bubble bot">${text}</div><div class="bubble-time">${now}</div></div>`;
+  scroll.appendChild(row);
+  scroll.scrollTop = scroll.scrollHeight;
+}
+
+let typingEl = null;
+function showTyping() {
+  const scroll = document.getElementById('chatScroll');
+  typingEl = document.createElement('div');
+  typingEl.className = 'bubble-row';
+  typingEl.id = 'typingRow';
+  typingEl.innerHTML = `<div class="bubble-avatar">⚖️</div><div class="bubble bot" style="padding:14px 16px"><div class="typing-dot-wrap"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div></div>`;
+  scroll.appendChild(typingEl);
+  scroll.scrollTop = scroll.scrollHeight;
+}
+function removeTyping() {
+  const el = document.getElementById('typingRow');
+  if (el) el.remove();
+}
+
+// Enter key to send
+document.getElementById('chatInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') sendMessage();
+});
+
+// Search on home also goes to chat
+function filterContacts(cat, tabEl) {
+  document.querySelectorAll('.ctab').forEach(t => t.classList.remove('active'));
+  tabEl.classList.add('active');
+  document.querySelectorAll('#page-contacts [data-cat]').forEach(el => {
+    el.style.display = (cat === 'all' || el.dataset.cat === cat) ? '' : 'none';
+  });
+}
+
+document.querySelector('.search-pill input').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.value.trim()) {
+    const q = e.target.value.trim();
+    e.target.value = '';
+    document.getElementById('chatInput').value = q;
+    showPage('chat');
+    setTimeout(sendMessage, 350);
+  }
+});
+</script>
+</body>
+</html>
